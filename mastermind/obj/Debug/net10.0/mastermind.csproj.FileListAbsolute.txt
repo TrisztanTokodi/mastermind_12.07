@@ -1,0 +1,15 @@
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\bin\Debug\net10.0\mastermind.exe
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\bin\Debug\net10.0\mastermind.deps.json
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\bin\Debug\net10.0\mastermind.runtimeconfig.json
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\bin\Debug\net10.0\mastermind.dll
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\bin\Debug\net10.0\mastermind.pdb
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.AssemblyInfoInputs.cache
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.AssemblyInfo.cs
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.csproj.CoreCompileInputs.cache
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.sourcelink.json
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.dll
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\refint\mastermind.dll
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.pdb
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.genruntimeconfig.cache
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\ref\mastermind.dll
