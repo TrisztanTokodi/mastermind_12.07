@@ -7,7 +7,6 @@ C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\n
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.AssemblyInfoInputs.cache
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.AssemblyInfo.cs
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.csproj.CoreCompileInputs.cache
-C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.sourcelink.json
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.dll
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\refint\mastermind.dll
 C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.pdb

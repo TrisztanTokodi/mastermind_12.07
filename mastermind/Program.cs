@@ -85,7 +85,7 @@ void Vonalak(int kesleltetesMs)
     int teljesSzelesseg = belsoSzelesseg + 2;
 
     // Kiszámolja az aktuális terminálszélesség alapján a vízszintes közepet
-    int balMargo = Math.Max(0, (Console.WindowWidth - teljesSzelesseg) / 2);
+    int balMargo = 92;
     int aktualisSor = Console.CursorTop; // Ott kezdi, ahol épp áll a kurzor (legfelül, ha üres a képernyő)
 
     // 1. sor: Felső szimpla vonal
@@ -132,7 +132,7 @@ void Vonalak(int kesleltetesMs)
 
     // Folytatás szöveg szintén vízszintesen középen alatta
     string folytatasSzoveg = "Nyomj meg egy billentyűt a folytatáshoz!";
-    int szovegMargo = Math.Max(0, (Console.WindowWidth - folytatasSzoveg.Length) / 2);
+    int szovegMargo = 83;
 
     aktualisSor++; // 1 üres sor
     Console.SetCursorPosition(szovegMargo, aktualisSor);
@@ -304,6 +304,8 @@ void tabla()
     
     Console.WriteLine("┌────────────────────────────────────────────┐");
     Console.WriteLine("│                 Mastermind                 │");
+    Console.WriteLine("│                                            │");
+    Console.WriteLine("│                                            │");
     Console.Write("│ Színek: ");
     Console.ForegroundColor = ConsoleColor.Red;
     Console.Write("P ⬤   ");
