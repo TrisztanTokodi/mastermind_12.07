@@ -1,24 +1,51 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Threading;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+[DllImport("user32.dll")]
+static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+const byte VK_F11 = 0x7A;
+const uint KEYEVENTF_KEYUP = 0x0002;
+
+static void TeljesKepernyo()
+{
+    keybd_event(VK_F11, 0x57, 0, UIntPtr.Zero);
+    keybd_event(VK_F11, 0x57, KEYEVENTF_KEYUP, UIntPtr.Zero);
+}
+
+
+    TeljesKepernyo();   // a Main első sora
+    // ...
+
 
 Console.CursorVisible = false;
 string celszo = "MASTERMIND";
 string abc = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789#!?*@$%";
 
-//Vonalak(kesleltetesMs: 25);
+Vonalak(kesleltetesMs: 25);
 Console.WriteLine();
 
-char[] szinek = { 'P', 'Z', 'K', 'S', 'L', 'C' };
+char[] szinek = { 'P', 'Z', 'K', 'S', 'L', 'F' };
 const int KodHossz = 4;
 const int SzinekSzama = 6;
-
 Console.CursorVisible = true;
 Console.ReadKey();
 Menu();
-char[] kod = KodotSorsol();
-char[]  tipp = TippetKer();
-Kiertekel(kod, tipp, out int joHelyen, out int maskepp);
+char[] gkod = GepKod();
+char[] jkod = JatekosKod();
+
+(int jo, int rossz) = ertekeles();
+Console.Write("A te színeid:");
+szineskiiras(jkod);
+Console.WriteLine();
+Console.Write("A gép színei:");
+szineskiiras(gkod);
+Console.WriteLine();
+Console.WriteLine($"jo helyen: {jo}, mashol de van benne: {rossz}");
+
+
 
 
 static void HackerKiiras(string celszo, string abc, int porgetesekSzama, int kesleltetesMs)
@@ -49,50 +76,74 @@ static void HackerKiiras(string celszo, string abc, int porgetesekSzama, int kes
     }
 
 
-    void Vonalak(int kesleltetesMs)
+void Vonalak(int kesleltetesMs)
+{
+    Console.CursorVisible = false;
+    Console.ForegroundColor = ConsoleColor.Cyan;
+
+    int belsoSzelesseg = celszo.Length + 8;
+    int teljesSzelesseg = belsoSzelesseg + 2;
+
+    // Kiszámolja az aktuális terminálszélesség alapján a vízszintes közepet
+    int balMargo = Math.Max(0, (Console.WindowWidth - teljesSzelesseg) / 2);
+    int aktualisSor = Console.CursorTop; // Ott kezdi, ahol épp áll a kurzor (legfelül, ha üres a képernyő)
+
+    // 1. sor: Felső szimpla vonal
+    Console.SetCursorPosition(balMargo, aktualisSor++);
+    for (int i = 0; i < teljesSzelesseg; i++)
     {
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        for (int i = 0; i < 20; i++)
-        {
-            Console.Write("─");
-            Thread.Sleep(kesleltetesMs);
-        }
-        Console.WriteLine();
-        Console.Write("╔");
-        for (int i = 0; i < 18; i++)
-        {
-            Console.Write("═");
-            Thread.Sleep(kesleltetesMs);
-        }
-        Console.Write("╗");
-        Console.WriteLine();
-        Console.Write("║");
-        Console.Write("    ");
-        HackerKiiras(celszo, abc, porgetesekSzama: 15, kesleltetesMs: 15);
-        Console.Write("    ║");
-        Console.WriteLine();
-        Console.Write("╚");
-        for (int i = 0; i < 18; i++)
-        {
-            Console.Write("═");
-            Thread.Sleep(kesleltetesMs);
-        }
-        Console.Write("╝");
-        Console.WriteLine();
-        for (int i = 0; i < 20; i++)
-        {
-            Console.Write("─");
-            Thread.Sleep(kesleltetesMs);
-        }
-        Console.WriteLine();
-        Console.WriteLine();
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine("Nyomj meg egy billentyűt a folytatáshoz!");
-        Console.ResetColor();
+        Console.Write("─");
+        Thread.Sleep(kesleltetesMs);
     }
 
+    // 2. sor: Dupla keret teteje
+    Console.SetCursorPosition(balMargo, aktualisSor++);
+    Console.Write("╔");
+    for (int i = 0; i < belsoSzelesseg; i++)
+    {
+        Console.Write("═");
+        Thread.Sleep(kesleltetesMs);
+    }
+    Console.Write("╗");
 
-    void Menu()
+    // 3. sor: Középső sor a HackerKiiras szöveggel
+    Console.SetCursorPosition(balMargo, aktualisSor++);
+    Console.Write("║    ");
+    HackerKiiras(celszo, abc, porgetesekSzama: 15, kesleltetesMs: 15);
+    Console.Write("    ║");
+
+    // 4. sor: Dupla keret alja
+    Console.SetCursorPosition(balMargo, aktualisSor++);
+    Console.Write("╚");
+    for (int i = 0; i < belsoSzelesseg; i++)
+    {
+        Console.Write("═");
+        Thread.Sleep(kesleltetesMs);
+    }
+    Console.Write("╝");
+
+    // 5. sor: Alsó szimpla vonal
+    Console.SetCursorPosition(balMargo, aktualisSor++);
+    for (int i = 0; i < teljesSzelesseg; i++)
+    {
+        Console.Write("─");
+        Thread.Sleep(kesleltetesMs);
+    }
+
+    // Folytatás szöveg szintén vízszintesen középen alatta
+    string folytatasSzoveg = "Nyomj meg egy billentyűt a folytatáshoz!";
+    int szovegMargo = Math.Max(0, (Console.WindowWidth - folytatasSzoveg.Length) / 2);
+
+    aktualisSor++; // 1 üres sor
+    Console.SetCursorPosition(szovegMargo, aktualisSor);
+    Console.WriteLine(folytatasSzoveg);
+
+    Console.ResetColor();
+    Console.CursorVisible = true;
+}
+
+
+void Menu()
 {
     char valasztas;
     do
@@ -101,7 +152,8 @@ static void HackerKiiras(string celszo, string abc, int porgetesekSzama, int kes
         switch (valasztas)
         {
             case '1':
-                Console.WriteLine("Jatek");
+                Console.Clear();
+                tabla();
                 break;
             case 's':
             case 'S':
@@ -142,102 +194,136 @@ static void HackerKiiras(string celszo, string abc, int porgetesekSzama, int kes
         return billentyu;
     }
 
-    char[] KodotSorsol()
+    char[] GepKod()
     {
-        char[] kod = new char[KodHossz];
-        for (int i = 0; i < kod.Length; i++)
+    char[] gkod = new char[KodHossz];
+    for (int i = 0; i < gkod.Length; i++)
         {
-            kod[i] = szinek[Random.Shared.Next(SzinekSzama)];
+        gkod[i] = szinek[Random.Shared.Next(SzinekSzama)];
         }
-        return kod;
+    return gkod;
     }
 
-    char[] TippetKer()
+    char[] JatekosKod()
     {
-        char[] tipp = new char[KodHossz];
-        bool ervenyes;
-        do
+        while (true) 
         {
-            Console.Write($"Tipp ({KodHossz} betű): ");
-            string sor = Console.ReadLine();
+            Console.Write("Add meg a tipped: ");
+            string tipp = Console.ReadLine() ?? ""; // Ha null lenne, üres string legyen
 
-            ervenyes = sor.Length == KodHossz;
-            for (int i = 0; ervenyes && i < KodHossz; i++)
+            
+            if (tipp.Length != KodHossz)
             {
-                tipp[i] = char.ToUpper(sor[i]);
-                ervenyes = SzinE(tipp[i]);
+                Console.WriteLine($"Pontosan {KodHossz} karaktert adj meg!");
+                continue; 
             }
 
-            if (!ervenyes)
-            {
-                Console.WriteLine($"{KodHossz} betűt kérek, csak ezekből: P Z K S L C");
-            }
-        }
-        while (!ervenyes);
+            char[] jkod = new char[KodHossz];
+            int ervenyes_szam = 0;
 
-        return tipp;
-    }
-
-    bool SzinE(char betu)
-    {
-        for (int i = 0; i < SzinekSzama; i++)
-        {
-            if (szinek[i] == betu)
+            
+            for (int i = 0; i < KodHossz; i++)
             {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    void Kiertekel(char[] kod, char[] tipp, out int joHelyen, out int maskepp)
-    {
-        joHelyen = 0;
-        maskepp = 0;
-        bool[] kodFoglalt = new bool[kod.Length];
-        bool[] tippFoglalt = new bool[tipp.Length];
-
-        // 1. kör: a jó helyen álló színek
-        for (int i = 0; i < kod.Length; i++)
-        {
-            if (tipp[i] == kod[i])
-            {
-                joHelyen++;
-                kodFoglalt[i] = true;
-                tippFoglalt[i] = true;
-            }
-        }
-
-        // 2. kör: a máshol szereplő színek — csak a még szabad pozíciók között
-        for (int i = 0; i < tipp.Length; i++)
-        {
-            if (tippFoglalt[i])
-            {
-                continue;
-            }
-            for (int j = 0; j < kod.Length; j++)
-            {
-                if (!kodFoglalt[j] && tipp[i] == kod[j])
+                jkod[i] = char.ToUpper(tipp[i]);
+                if (szinek.Contains(jkod[i]))
                 {
-                    maskepp++;
-                    kodFoglalt[j] = true;
+                    ervenyes_szam++;
+                }
+            }
+
+       
+            if (ervenyes_szam == KodHossz)
+            {
+                return jkod;
+            }
+
+            Console.WriteLine("Hibás színt adtál meg! Próbáld újra.");
+        }
+    }
+
+    (int johely, int mashol) ertekeles()
+    {
+        int johely = 0;
+        int mashol = 0;
+
+        bool[] gkod_foglalt = new bool[gkod.Length];
+        bool[] jkod_foglalt = new bool[jkod.Length];
+
+        for (int i = 0; i < gkod.Length; i++)
+        {
+            if (jkod[i] == gkod[i])
+            {
+                johely++;
+                gkod_foglalt[i] = true;
+                jkod_foglalt[i] = true;
+            }
+        }
+
+        for (int i = 0; i < jkod.Length; i++)
+        {
+            if (jkod_foglalt[i]) continue;
+
+            for (int j = 0; j < gkod.Length; j++)
+            {
+                if (!gkod_foglalt[j] && jkod[i] == gkod[j])
+                {
+                    mashol++;
+                    gkod_foglalt[j] = true;
                     break;
                 }
             }
         }
+
+        return (johely, mashol);
     }
 
-    ConsoleColor SzinBetuhoz(char betu)
+    void szineskiiras(char[] kod)
     {
-        return betu switch
+        foreach (char c in kod)
         {
-            'P' => ConsoleColor.Red,
-            'Z' => ConsoleColor.Green,
-            'K' => ConsoleColor.Blue,
-            'S' => ConsoleColor.Yellow,
-            'L' => ConsoleColor.Magenta,
-            'C' => ConsoleColor.Cyan,
-            _ => ConsoleColor.Gray
-        };
+            Console.ForegroundColor = c switch
+            {
+                'P' => ConsoleColor.Red,      // Piros
+                'K' => ConsoleColor.Blue,     // Kék
+                'Z' => ConsoleColor.Green,    // Zöld
+                'S' => ConsoleColor.Yellow,   // Sárga
+                'L' => ConsoleColor.Magenta,  // Lila
+                'F' => ConsoleColor.White,    // Fehér
+                _ => ConsoleColor.Gray
+            };
+
+            Console.Write("⬤ "); // Vagy használhatsz "██ "-t is teli négyzetekhez!
+        }
+
+        // MINDIG állítsd vissza az alapértelmezett színt a sor végén!
+        Console.ResetColor();
     }
 
+void tabla()
+{
+    
+    Console.WriteLine("┌────────────────────────────────────────────┐");
+    Console.WriteLine("│                 Mastermind                 │");
+    Console.Write("│ Színek: ");
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.Write("P ⬤   ");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.Blue;
+    Console.Write("K ⬤   ");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.Write("Z ⬤   ");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.Write("S ⬤   ");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.Write("L ⬤   ");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.White;
+    Console.Write("F ⬤  │");
+    Console.ResetColor();
+    Console.WriteLine();
+    Console.WriteLine("│ Próbálkozások:                             │");
+    Console.WriteLine("└────────────────────────────────────────────┘");
+}
