@@ -28,3 +28,4 @@ C:\Users\totot\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\ma
 C:\Users\totot\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.genruntimeconfig.cache
 C:\Users\totot\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\ref\mastermind.dll
 C:\Users\totot\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.csproj.Up2Date
+C:\Users\TokodiTrisztan\Documents\GitHub\mastermind_12.07\mastermind\obj\Debug\net10.0\mastermind.sourcelink.json

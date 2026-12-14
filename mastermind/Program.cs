@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks.Dataflow;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 [DllImport("user32.dll")]
@@ -23,6 +24,8 @@ static void TeljesKepernyo()
 Console.CursorVisible = false;
 string celszo = "MASTERMIND";
 string abc = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789#!?*@$%";
+bool nyer = false;
+
 
 //Vonalak(kesleltetesMs: 25);
 Console.WriteLine();
@@ -268,7 +271,10 @@ void Menu()
                 }
             }
         }
-
+        if (johely == 4)
+    {
+        nyer = true;
+    }
         return (johely, mashol);
     }
 
@@ -329,16 +335,25 @@ void Jatek()
 {
     tabla();
     char[] gkod = GepKod();
-    char[] jkod = JatekosKod();
-    (int jo, int rossz) = ertekeles(gkod, jkod);
-    szineskiiras(jkod);
-    Console.Write("    │");
-    Jelek(jo, rossz);
-    Console.WriteLine();
-    Console.Write("A gép színei:");
-    szineskiiras(gkod);
-    Console.WriteLine();
-    
+    do
+    {
+        nyer = false;
+        char[] jkod = JatekosKod();
+        (int jo, int rossz) = ertekeles(gkod, jkod);
+        szineskiiras(jkod);
+        Console.Write("    │");
+        Jelek(jo, rossz);
+        Console.WriteLine();
+        //Console.Write("A gép színei:");
+        //szineskiiras(gkod);
+        Console.WriteLine();
+        if (nyer == true)
+        {
+            Console.WriteLine("Nyertél!");
+        }
+    } while (nyer == false);
+
+
 }
 
 void Jelek(int telijel, int uresjel)
