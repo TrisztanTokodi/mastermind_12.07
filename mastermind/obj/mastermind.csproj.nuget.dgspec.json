@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\TokodiTrisztan\\Documents\\GitHub\\mastermind_12.07\\mastermind\\mastermind.csproj": {}
+    "C:\\Users\\TokodiTrisztan\\Documents\\Github\\mastermind_12.07\\mastermind\\mastermind.csproj": {}
   },
   "projects": {
-    "C:\\Users\\TokodiTrisztan\\Documents\\GitHub\\mastermind_12.07\\mastermind\\mastermind.csproj": {
+    "C:\\Users\\TokodiTrisztan\\Documents\\Github\\mastermind_12.07\\mastermind\\mastermind.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\TokodiTrisztan\\Documents\\GitHub\\mastermind_12.07\\mastermind\\mastermind.csproj",
+        "projectUniqueName": "C:\\Users\\TokodiTrisztan\\Documents\\Github\\mastermind_12.07\\mastermind\\mastermind.csproj",
         "projectName": "mastermind",
-        "projectPath": "C:\\Users\\TokodiTrisztan\\Documents\\GitHub\\mastermind_12.07\\mastermind\\mastermind.csproj",
+        "projectPath": "C:\\Users\\TokodiTrisztan\\Documents\\Github\\mastermind_12.07\\mastermind\\mastermind.csproj",
         "packagesPath": "C:\\Users\\TokodiTrisztan\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\TokodiTrisztan\\Documents\\GitHub\\mastermind_12.07\\mastermind\\obj\\",
+        "outputPath": "C:\\Users\\TokodiTrisztan\\Documents\\Github\\mastermind_12.07\\mastermind\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

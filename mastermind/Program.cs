@@ -25,6 +25,8 @@ Console.CursorVisible = false;
 string celszo = "MASTERMIND";
 string abc = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789#!?*@$%";
 bool nyer = false;
+int probalkozas = 0;
+int probalkozasokmax = 0;
 
 
 //Vonalak(kesleltetesMs: 25);
@@ -146,6 +148,7 @@ void Menu()
         {
             case '1':
                 Console.Clear();
+                probalkozasokmax = 6;
                 Jatek();
                 break;
             case 's':
@@ -232,6 +235,7 @@ void Menu()
        
             if (ervenyes_szam == KodHossz)
             {
+                probalkozas++;
                 return jkod;
             }
 
@@ -303,8 +307,8 @@ void szineskiiras(char[] kod)
 void tabla()
 {
     
-    Console.WriteLine("╔════════════════════════════════════════════╗");
-    Console.WriteLine("║                 Mastermind                 ║");
+    Console.WriteLine("╔════════════════ Mastermind ════════════════╗");
+    Console.WriteLine("║                                            ║");
     Console.WriteLine("║                                            ║");
     Console.WriteLine("║                                            ║");
     Console.Write("║ Színek: ");
@@ -327,7 +331,7 @@ void tabla()
     Console.Write("F ⬤  ║");
     Console.ResetColor();
     Console.WriteLine();
-    Console.WriteLine("║ Próbálkozások:                             ║");
+    Console.WriteLine($"║ Próbálkozások: {probalkozas}/{probalkozasokmax}                         ║");
     Console.WriteLine("╚════════════════════════════════════════════╝");
 }
 
@@ -341,12 +345,20 @@ void Jatek()
         char[] jkod = JatekosKod();
         (int jo, int rossz) = ertekeles(gkod, jkod);
         szineskiiras(jkod);
-        Console.Write("    │");
+        Console.Write(" │ ");
         Jelek(jo, rossz);
         Console.WriteLine();
+        var poz = Console.GetCursorPosition();
+        Console.SetCursorPosition(0,0);
+        tabla();
+        Console.SetCursorPosition(poz.Left, poz.Top);
         //Console.Write("A gép színei:");
         //szineskiiras(gkod);
         Console.WriteLine();
+        if (probalkozas > probalkozasokmax)
+        {
+            Console.WriteLine("Vesztettél");
+        }
         if (nyer == true)
         {
             Console.WriteLine("Nyertél!");
@@ -365,7 +377,7 @@ void Jelek(int telijel, int uresjel)
         {
             for (int j = 0; j < i; j++)
             {
-                Console.Write("●");
+                Console.Write("● ");
                 maradekjel++;
             }
         }
@@ -377,7 +389,7 @@ void Jelek(int telijel, int uresjel)
         {
             for (int j = 0; j < i; j++)
             {
-                Console.Write("○");
+                Console.Write("○ ");
                 maradekjel++;
             }
         }
@@ -387,7 +399,9 @@ void Jelek(int telijel, int uresjel)
     {
         for (int i = 0; i < KodHossz - maradekjel; i++)
         {
-            Console.Write("·");
+            Console.Write("· ");
         }
     }
 }
+
+
