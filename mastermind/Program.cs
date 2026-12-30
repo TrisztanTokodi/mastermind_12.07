@@ -3,6 +3,7 @@ using System.Diagnostics; // Új: Stopwatch az időlimithez
 using System.Linq; // Új: .Contains() a JatekosKod()-hoz
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.IO; // Új: eredmenyek.csv létrehozásához és mentéséhez
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -34,12 +35,14 @@ bool qteEngedelyezett = false; // Új: QTE csak Brutális szinten
 string nehezsegNev = "Normál"; // Új: aktuális nehézség neve
 
 
-Vonalak(kesleltetesMs: 25);
+
+//Vonalak(kesleltetesMs: 25);
 Console.WriteLine();
 
 char[] szinek = { 'P', 'Z', 'K', 'S', 'L', 'F' };
 const int KodHossz = 4;
 const int SzinekSzama = 6;
+int aktualisSzinekSzama = SzinekSzama; // Alapból 6, Normálon 4-re állítjuk
 Console.CursorVisible = true;
 Console.ReadKey(true); // Módosítva: ne írja ki a gombnyomást a képernyőre
 Menu();
@@ -153,7 +156,10 @@ void Menu()
         {
             case '1':
                 Console.Clear();
-                probalkozasokmax = probalkozasokmax == 0 ? 6 : probalkozasokmax; // Módosítva: alapértelmezett 6, ha nem állítottál be mást
+                if (probalkozasokmax == 0)
+                {
+                    NehezsegBeallitasa(1);
+                }
                 Jatek();
                 break;
             case 'b': // Új: beállítások menü megnyitása
@@ -162,19 +168,42 @@ void Menu()
                 continue; // Módosítva: ne álljon meg még egy extra gombfelhíváson
             case 's':
             case 'S':
-                Console.WriteLine("Szabaly");
+                Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("=== SZABÁLYOK ===");
+                Console.WriteLine();
+                Console.ResetColor();
+                Console.ForegroundColor = ConsoleColor.DarkGreen;
+                Console.WriteLine("A gép egy 4 színű titkos kódot generál (P, K, Z, S, és nehezebb fokozatokon: L, F).");
+                Console.WriteLine("Tippelj 4 betűt egyben, majd a visszajelzés segít:");
+                Console.WriteLine("  ●  = jó szín, jó helyen");
+                Console.WriteLine("  ○  = jó szín, rossz helyen");
+                Console.WriteLine("  ·  = nincs a kódban");
+                Console.WriteLine("Nyeréshez minden helyet el kell találnod a kör- és időlimiten belül (A · · · ·  jelenti a győzelmet).");
+                Console.WriteLine("Brutális szinten véletlen QTE jöhet: nyomkodd az [F] gombot!");
+                Console.ResetColor();
+                break;
+            case 'D':
+            case 'd':
+                DicsosegtablaKiirasa();
                 break;
             case 'k':
             case 'K':
-                Console.WriteLine("Viszlát!");
+                Console.ForegroundColor = ConsoleColor.DarkRed;
+                Console.WriteLine("KILÉPÉS A PROGRAMBÓL...");
+                Console.ResetColor();
                 break;
             default:
+                Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("Ismeretlen menüpont.");
+                Console.ResetColor();
                 break;
         }
 
         if (valasztas != 'k' && valasztas != 'K')
         {
+            Console.WriteLine();
             Console.WriteLine("Nyomj meg egy billentyűt a folytatáshoz…");
             Console.ReadKey(true);
         }
@@ -193,6 +222,7 @@ char Fomenu()
     Console.WriteLine($"[1] Új játék  (Nehézség: {nehezsegNev})"); // Módosítva: látszódjon a kiválasztott nehézség
     Console.WriteLine("[B] Beállítások"); // Új: menüpont a beállításoknak
     Console.WriteLine("[S] Szabályok");
+    Console.WriteLine("[D] Dicsőségtábla");
     Console.WriteLine("[K] Kilépés");
     Console.Write("Választás: ");
     char billentyu = Console.ReadKey().KeyChar;
@@ -205,7 +235,7 @@ char[] GepKod()
     char[] gkod = new char[KodHossz];
     for (int i = 0; i < gkod.Length; i++)
     {
-        gkod[i] = szinek[Random.Shared.Next(SzinekSzama)];
+        gkod[i] = szinek[Random.Shared.Next(aktualisSzinekSzama)];
     }
     return gkod;
 }
@@ -214,13 +244,13 @@ char[] JatekosKod()
 {
     while (true)
     {
-        string tipp = Console.ReadLine() ?? ""; // Ha null lenne, üres string legyen
+        string tipp = Console.ReadLine() ?? "";
         if (Console.CursorTop > 0)
         {
-            int aktualisSor1 = Console.CursorTop - 1; // Az előző sor, ahová a felhasználó írt
+            int aktualisSor1 = Console.CursorTop - 1;
             Console.SetCursorPosition(0, aktualisSor1);
-            Console.Write(new string(' ', Console.BufferWidth)); // Teljes sor kitisztítása szóközökkel
-            Console.SetCursorPosition(0, aktualisSor1); // Vissza a sor elejére
+            Console.Write(new string(' ', Console.BufferWidth));
+            Console.SetCursorPosition(0, aktualisSor1);
         }
 
         if (tipp.Length != KodHossz)
@@ -232,16 +262,25 @@ char[] JatekosKod()
         char[] jkod = new char[KodHossz];
         int ervenyes_szam = 0;
 
-
         for (int i = 0; i < KodHossz; i++)
         {
             jkod[i] = char.ToUpper(tipp[i]);
-            if (szinek.Contains(jkod[i]))
+
+            bool benneVan = false;
+            for (int j = 0; j < aktualisSzinekSzama; j++)
+            {
+                if (szinek[j] == jkod[i])
+                {
+                    benneVan = true;
+                    break;
+                }
+            }
+
+            if (benneVan)
             {
                 ervenyes_szam++;
             }
         }
-
 
         if (ervenyes_szam == KodHossz)
         {
@@ -332,8 +371,9 @@ void tabla()
     Console.Write("Z ⬤   ");
     Console.ResetColor();
     Console.ForegroundColor = ConsoleColor.Yellow;
-    Console.Write("S ⬤   ");
+    Console.Write("S ⬤ ");
     Console.ResetColor();
+    Console.Write("| ");
     Console.ForegroundColor = ConsoleColor.Magenta;
     Console.Write("L ⬤   ");
     Console.ResetColor();
@@ -386,17 +426,24 @@ void Jatek()
         Console.WriteLine();
         if (stopper is not null && stopper.Elapsed >= limit) // Új: időlejárat miatti vereség és kilépés
         {
+            Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("Lejárt az idő! Vesztettél."); // Új: vereség üzenet
+            Console.ResetColor();
             break; // Új: ne kérjen több tippet
         }
         if (probalkozas >= probalkozasokmax && !nyer) // Módosítva: körlfogyásnál is kilép, ne csak kiírja
         {
+            Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("Vesztettél");
+            Console.ResetColor();
             break; // Új: kilép a ciklusból vereségkor
         }
         if (nyer == true)
         {
+            Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Nyertél!");
+            Console.ResetColor();
+            Bekeres();
         }
     } while (nyer == false);
 }
@@ -468,18 +515,21 @@ void NehezsegBeallitasa(int szint) // Új: nehézségi paraméterek beállítás
             probalkozasokmax = 8;
             idokeretMp = 0;
             qteEngedelyezett = false;
+            aktualisSzinekSzama = 4;
             break;
         case 2:
             nehezsegNev = "Nehéz";
             probalkozasokmax = 6;
             idokeretMp = 150;
             qteEngedelyezett = false;
+            aktualisSzinekSzama = 6;
             break;
         case 3:
             nehezsegNev = "Brutális";
             probalkozasokmax = 5;
             idokeretMp = 90;
             qteEngedelyezett = true;
+            aktualisSzinekSzama = 6;
             break;
     }
 }
@@ -498,16 +548,26 @@ void BeallitasokMenu() // Új: beállítások menü (nehézség + zoom)
         {
             idoSzoveg = $"{idokeretMp} mp";
         }
+        Console.ForegroundColor = ConsoleColor.DarkGray;
         Console.WriteLine("=== BEÁLLÍTÁSOK ===");
         Console.WriteLine($"Aktuális nehézség: {nehezsegNev} ({probalkozasokmax} kör, idő: {idoSzoveg}, QTE: {(qteEngedelyezett ? "BE" : "KI")})");
+        Console.ResetColor();
         Console.WriteLine();
-        Console.WriteLine("[1] Nehézség: Normál");
+        Console.ForegroundColor = ConsoleColor.Gray;
+        Console.WriteLine("[1] Nehézség: Normál (csak 4 szín)");
+        Console.ResetColor();
+        Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("[2] Nehézség: Nehéz (kevesebb kör + időlimit)");
+        Console.ResetColor();
+        Console.ForegroundColor = ConsoleColor.DarkRed;
         Console.WriteLine("[3] Nehézség: Brutális (még kevesebb kör + szigorú idő + QTE)");
+        Console.ResetColor();
+        Console.ForegroundColor = ConsoleColor.DarkGray;
         Console.WriteLine("[+] Szöveg nagyítása");
         Console.WriteLine("[-] Szöveg kicsinyítése");
         Console.WriteLine("[V] Vissza a főmenübe");
         Console.Write("Választás: ");
+        Console.ResetColor();
 
         char k = char.ToUpperInvariant(Console.ReadKey(true).KeyChar);
         if (k == '1') NehezsegBeallitasa(1);
@@ -543,5 +603,118 @@ void FuttassQte(int szuksegesNyomas) // Módosítva: egyszerű, stabil ReadKey-e
     }
 
     Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Green;
     Console.WriteLine("QTE teljesítve, folytathatod.");
+    Console.ResetColor();
+}
+
+void Bekeres()
+{
+    Console.WriteLine();
+    Console.WriteLine($"Gratulálok, megfejtetted {probalkozas} próbálkozásból!");
+    Console.Write("Szeretnéd elmenteni a dicsőségtáblára? (I/N) ");
+
+    char dicse = char.ToUpperInvariant(Console.ReadKey(true).KeyChar);
+    Console.WriteLine(dicse);
+
+    if (dicse == 'I')
+    {
+        Console.Write("Add meg a neved: ");
+        string beirtNev = Console.ReadLine();
+        string nev = "Névtelen";
+
+        if (beirtNev != null)
+        {
+            beirtNev = beirtNev.Trim();
+            if (beirtNev != "")
+            {
+                nev = beirtNev;
+            }
+        }
+
+        try
+        {
+            EredmenyMentese(nev, probalkozas, nehezsegNev);
+            Console.WriteLine("Elmentve az eredmenyek.csv fájlba.");
+        }
+        catch (IOException)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Nem sikerült menteni (zárd be az eredmenyek.csv-t, ha nyitva van).");
+            Console.ResetColor();
+        }
+    }
+}
+
+void EredmenyMentese(string nev, int probalkozasokSzama, string nehezseg) // Új: próbálkozások és nehézség mentése
+{
+    string fajlNev = "eredmenyek.csv";
+    string tisztitottNev = nev.Replace(';', ',').Replace('\n', ' ').Replace('\r', ' ');
+    string tisztitottNehezseg = nehezseg.Replace(';', ',').Replace('\n', ' ').Replace('\r', ' ');
+    string idoSzoveg;
+    if (idokeretMp == 0)
+    {
+        idoSzoveg = "nincs";
+    }
+    else
+    {
+        idoSzoveg = $"{idokeretMp} mp";
+    }
+
+    if (!File.Exists(fajlNev))
+    {
+        File.WriteAllText(fajlNev, "Datum;Nev;Nehezseg;Probalkozasok;MaxProbalkozas;Idokeret\n", System.Text.Encoding.UTF8);
+    }
+
+    string sor = $"{DateTime.Now:yyyy-MM-dd HH:mm};{tisztitottNev};{tisztitottNehezseg};{probalkozasokSzama};{probalkozasokmax};{idoSzoveg}\n";
+    File.AppendAllText(fajlNev, sor, System.Text.Encoding.UTF8);
+}
+
+void DicsosegtablaKiirasa()
+{
+    string fajlNev = "eredmenyek.csv";
+
+    Console.WriteLine();
+    Console.WriteLine("=== DICSŐSÉGTÁBLA ===");
+    Console.WriteLine(" NÉV | NEHÉZSÉG | PRÓBÁLKOZÁSOK | IDŐLIMIT | DÁTUM |");
+
+    if (!File.Exists(fajlNev))
+    {
+        Console.WriteLine("Még nincs elmentett eredmény.");
+        return;
+    }
+
+    string[] sorok;
+    try
+    {
+        sorok = File.ReadAllLines(fajlNev, System.Text.Encoding.UTF8);
+    }
+    catch (IOException)
+    {
+        Console.WriteLine("Nem sikerült beolvasni az eredmenyek.csv fájlt.");
+        return;
+    }
+
+    if (sorok.Length <= 1)
+    {
+        Console.WriteLine("Még nincs elmentett eredmény.");
+        return;
+    }
+
+    int sorszam = 1;
+    for (int i = 1; i < sorok.Length; i++)
+    {
+        string sor = sorok[i].Trim();
+        if (sor == "")
+        {
+            continue;
+        }
+
+        string[] mezok = sor.Split(';');
+        if (mezok.Length >= 6)
+        {
+            Console.WriteLine($"{sorszam}. {mezok[1]} | {mezok[2]} | {mezok[3]}/{mezok[4]} próba | {mezok[5]} | {mezok[0]}");
+            sorszam++;
+        }
+    }
 }

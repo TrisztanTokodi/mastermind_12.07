@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("mastermind")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+77356e27aea58083a910c85088a7866f13ae9a74")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+546c267769358ca722ee3fbe2a1568fb96cec8b6")]
 [assembly: System.Reflection.AssemblyProductAttribute("mastermind")]
 [assembly: System.Reflection.AssemblyTitleAttribute("mastermind")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
